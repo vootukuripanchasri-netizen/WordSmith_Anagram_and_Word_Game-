@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf7f2">
+<meta name="description" content="WordSmith is a fun anagram and word-building game. Unscramble letters, discover words and beat your best score.">
+<title>WordSmith – Anagram & Word Game</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--mut:#7a7068;--acc:#c2410c;--acc2:#fed7aa;--ok:#15803d;--bad:#b91c1c;--line:#e7dfd4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1917;--card:#292524;--ink:#f5efe8;--mut:#a8a29e;--acc:#fb923c;--acc2:#7c2d12;--ok:#4ade80;--bad:#f87171;--line:#44403c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1917;--card:#292524;--ink:#f5efe8;--mut:#a8a29e;--acc:#fb923c;--acc2:#7c2d12;--ok:#4ade80;--bad:#f87171;--line:#44403c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh;transition:background .2s,color .2s}
+main{max-width:560px;margin:0 auto;padding:22px 16px 32px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:30px;margin:4px 0 2px;letter-spacing:.5px}h1 span{color:var(--acc)}
+.sub{color:var(--mut);font:14px/1.4 system-ui,sans-serif;margin:0}
+.theme{padding:9px 11px;font:13px system-ui,sans-serif}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 14px;border-radius:10px;transition:transform .12s,border-color .12s,background .12s}
+button:hover{border-color:var(--acc)}button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+.tab{flex:1;font-size:15px}.tab.on,.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 8px 28px #00000008}
+.stats{display:flex;justify-content:space-between;font:14px system-ui,sans-serif;color:var(--mut);margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.stats b{color:var(--ink);font-weight:700}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .25s linear}
+.tiles{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:12px 0 16px}
+.tile{width:43px;height:49px;display:grid;place-items:center;background:var(--acc2);color:var(--ink);font-weight:bold;font-size:22px;border-radius:9px;text-transform:uppercase;border-bottom:3px solid var(--acc)}
+.hint{text-align:center;color:var(--mut);font-style:italic;min-height:22px;margin:0 0 12px;font-size:15px}
+input{width:100%;font:20px Georgia,serif;padding:13px;border-radius:11px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;text-transform:lowercase}
+input:focus{outline:none;border-color:var(--acc)}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;min-width:0;padding:11px 8px;font-size:14px}
+.msg{text-align:center;min-height:25px;margin-top:12px;font-weight:bold;font-size:15px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:var(--acc2);padding:5px 10px;border-radius:99px;font:13px system-ui,sans-serif}
+.chip.miss{background:transparent;border:1px dashed var(--line);color:var(--mut)}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--mut);font:12px system-ui,sans-serif;margin:14px 0 0}
+@media(max-width:360px){main{padding:15px 11px}.card{padding:13px}.tile{width:38px;height:44px}.row{gap:5px}.row button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Word<span>Smith</span></h1><p class="sub">Unscramble letters. Build words. Beat your best.</p></div>
+  <button class="theme" id="theme" type="button" aria-label="Toggle colour theme">☾ Theme</button>
+</header>
+<div class="tabs" role="tablist" aria-label="Game mode">
+<button class="tab on" id="t1" type="button" role="tab" aria-selected="true">Unscramble</button>
+<button class="tab" id="t2" type="button" role="tab" aria-selected="false">Word Builder</button>
+</div>
+<section class="card" aria-label="Word game">
+<div class="stats">
+<span>Score <b id="score">0</b></span><span id="s2" aria-live="polite"></span><span>Best <b id="best">0</b></span>
+</div>
+<div class="bar" aria-label="Time remaining"><i id="bar"></i></div>
+<div id="tiles" class="tiles" aria-label="Available letters"></div>
+<p class="hint" id="hint"></p>
+<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your word">
+<div class="row">
+<button class="pri" id="go" type="button">Submit</button>
+<button id="h" type="button">Hint (−3)</button>
+<button id="sk" type="button">Skip</button>
+</div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+<div class="found" id="found" aria-live="polite"></div>
+</section>
+<p class="footer">A little wordplay goes a long way ✦</p>
+</main>
+<script>
+const BASES={planet:"A world orbiting a star",garden:"Where flowers and vegetables grow",bridge:"Spans a river or road",castle:"A fortified medieval home",market:"Place to buy and sell goods",silver:"Shiny metal, below gold",winter:"The coldest season",rocket:"Launches to space",jungle:"Dense tropical forest",pocket:"Sewn into trousers",monkey:"Primate that swings in trees",dragon:"Mythical fire-breather",flower:"Blooms with petals",guitar:"Six-stringed instrument",stream:"A small flowing river",orange:"Citrus fruit and a colour",purple:"Mix of red and blue",friend:"Someone you trust",school:"Where students learn",bottle:"Holds water or milk",button:"Fastens a shirt",candle:"Wax with a wick",forest:"Large area of trees",island:"Land surrounded by water",mother:"A female parent",number:"Used for counting",simple:"Easy, not complex",travel:"Journey to far places",window:"Glass opening in a wall",wonder:"Feeling of amazement"};
+const SMALL="the and for are but not you all can her was one our out day get has him his how man new now old see two way who boy did its let put say she too use art arm ant bat bag bed bee big bit box bus cat cup cut dog dot ear eat egg end eye fan far fit fly fox fun gap gas gem gym hat hen hit hot ice ink jar jet joy key kid lap leg lip log map mat mix net nut oil pan pen pet pig pin pot rat red rip rob rod row run sad sea set sit sky sun tag tap tea ten tin tip toe top toy van war wet win yes zoo ale ape arc ash bad bay bin bun cap car cow dim dip dry elk fat fig fin fur hip hug jam jog lad lid mud nap oak owl pad pea pie rag rug sag sap tan tar tub vet web wig yak aim air ate awe ban bud cab den dew era fee fog hog hum ion ivy law lie lot mad nor nun oar pal paw pun ram rim sip sob sod sue tab ton urn vow wag yam zip lane plan plane plant late tale tape pale peal leap pelt melt plate petal panel lent plea then than that this tile stile smile mile lime time item mite emit rate tear tare earth heart hater hear hare near earn rare race care acre cart rack rock sock lock clock deer reed seed need feed free tree three where there here ever never river rive liver live evil vile vale veal leave eagle angle ranger danger garden gander dane dear read dare dream armed grand rang gang rage gear grade grape pager pear reap rape page age ago gone good god don nod end made mad dam ode dome mode demo some home hose rose nose zone ore roe sore more rome room moor roam foam form from fort sort port post spot stop tops pots opts rest stem step pest tips spit pits stir lit its tin nit sin sir rid dis die tie pie rip sip dip spin pins snip".split(" ");
+const DICT=new Set([...SMALL,...Object.keys(BASES)].filter(w=>w.length>=3));
+const $=id=>document.getElementById(id);
+let mode=1,score=0,streak=0,words=[],cur="",t=0,tmax=45,timer,hintOn=0,found=new Set(),poss=[];
+let best={1:0,2:0};
+try{best[1]=+localStorage.getItem("ws1")||0;best[2]=+localStorage.getItem("ws2")||0}catch(e){}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=(m,c)=>{$("msg").textContent=m;$("msg").className="msg "+(c||"")};
+const canMake=(w,l)=>{const c={};for(const x of l)c[x]=(c[x]||0)+1;for(const x of w){if(!c[x])return false;c[x]--}return true};
+function save(){if(score>best[mode]){best[mode]=score;try{localStorage.setItem("ws"+mode,score)}catch(e){}}$("best").textContent=best[mode]}
+function show(letters){$("tiles").innerHTML=letters.map(l=>`<div class="tile">${l}</div>`).join("")}
+function tick(){t=Math.max(0,t-1);$("bar").style.width=(t/tmax*100)+"%";$("s2").innerHTML=mode==1?`Streak <b>${streak}</b> · <b>${t}</b>s`:`Words <b>${found.size}</b> · <b>${t}</b>s`;if(t<=0)timeUp()}
+function start(m){mode=m;clearInterval(timer);score=0;streak=0;$("score").textContent=0;$("best").textContent=best[m];
+$("t1").classList.toggle("on",m==1);$("t2").classList.toggle("on",m==2);$("t1").setAttribute("aria-selected",m==1);$("t2").setAttribute("aria-selected",m==2);$("found").innerHTML="";$("inp").disabled=false;
+$("h").classList.toggle("hidden",m==2);$("sk").textContent=m==1?"Skip":"New round";$("go").textContent="Submit";
+if(m==1){words=shuf(Object.keys(BASES));tmax=45;next()}else{tmax=90;round()}$("inp").focus()}
+function next(){if(!words.length)words=shuf(Object.keys(BASES));cur=words.pop();hintOn=0;let s;do{s=shuf(cur)}while(s.join("")==cur);
+show(s);$("hint").textContent="Clue: "+BASES[cur];$("inp").value="";$("inp").disabled=false;say("");t=tmax;clearInterval(timer);$("bar").style.width="100%";timer=setInterval(tick,1000);$("s2").innerHTML=`Streak <b>${streak}</b> · <b>${t}</b>s`}
+function round(){clearInterval(timer);const b=Object.keys(BASES).filter(w=>w.length==6);cur=b[Math.random()*b.length|0];
+const L=shuf(cur);show(L);found=new Set();poss=[...DICT].filter(w=>canMake(w,L));$("found").innerHTML="";
+$("hint").textContent=`Make words of 3+ letters · ${poss.length} possible`;say("");$("inp").value="";$("inp").disabled=false;t=tmax;$("bar").style.width="100%";timer=setInterval(tick,1000);$("s2").innerHTML=`Words <b>0</b> · <b>${t}</b>s`}
+function timeUp(){clearInterval(timer);save();if(mode==1){$("inp").disabled=true;$("go").disabled=true;say(`Time’s up! The word was “${cur}”.`,"bad");streak=0;setTimeout(()=>{$("go").disabled=false;next()},1800)}
+else{$("inp").disabled=true;say(`Round over — ${found.size} of ${poss.length} words.`,"ok");
+$("found").innerHTML=poss.map(w=>`<span class="chip ${found.has(w)?"":"miss"}">${w}</span>`).join("");$("go").textContent="Play again"}}
+function submit(){const w=$("inp").value.trim().toLowerCase();
+if(mode==2&&$("inp").disabled){return round()}if(mode==1&&$("inp").disabled)return;
+if(!w)return;
+if(mode==1){if(w==cur){const pts=10+t+streak*2-hintOn*3;score+=Math.max(pts,1);streak++;$("score").textContent=score;save();say("Correct! +"+Math.max(pts,1),"ok");clearInterval(timer);$("inp").disabled=true;setTimeout(next,900)}
+else{say("Not quite — try again","bad");streak=0;$("inp").select()}}
+else{const L=[...$("tiles").children].map(x=>x.textContent.toLowerCase());
+if(w.length<3)say("At least 3 letters","bad");else if(!canMake(w,L))say("Those letters aren’t available","bad");
+else if(found.has(w))say("Already found","bad");else if(!DICT.has(w))say("Not in my word list","bad");
+else{found.add(w);score+=w.length*w.length;$("score").textContent=score;save();say(`+${w.length*w.length}`,"ok");
+$("found").innerHTML=[...found].map(x=>`<span class="chip">${x}</span>`).join("")}
+$("inp").value="";$("s2").innerHTML=`Words <b>${found.size}</b> · <b>${t}</b>s`}}
+$("go").onclick=submit;$("inp").onkeydown=e=>{if(e.key=="Enter")submit()};
+$("sk").onclick=()=>{if(mode==1){streak=0;say(`Skipped: “${cur}”`);clearInterval(timer);$("inp").disabled=true;setTimeout(next,700)}else round()};
+$("h").onclick=()=>{if(mode!==1||$("inp").disabled)return;hintOn++;say(`Starts with “${cur.slice(0,Math.min(hintOn,cur.length-1))}”`)};
+$("t1").onclick=()=>start(1);$("t2").onclick=()=>start(2);
+$("theme").onclick=()=>{const dark=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",dark?"light":"dark");$("theme").textContent=dark?"☾ Theme":"☀ Theme"};
+start(1);
+</script>
+</body>
+</html>
